@@ -1,0 +1,1191 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>МЕТРО ВИКИ — Энциклопедия постапокалиптической вселенной</title>
+<style>
+  :root {
+    --bg-dark: #0b0d0e;
+    --bg-panel: #141719;
+    --bg-card: #1b1f22;
+    --accent-amber: #e67e22;
+    --accent-rust: #c0392b;
+    --accent-rad: #2ecc71;
+    --text-main: #e0e4e7;
+    --text-muted: #95a5a6;
+    --border-metal: #2c3237;
+    --glow-amber: rgba(230, 126, 34, 0.25);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    background-color: var(--bg-dark);
+    color: var(--text-main);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    line-height: 1.6;
+    overflow-x: hidden;
+    background-image: 
+      radial-gradient(circle at 20% 20%, rgba(230, 126, 34, 0.05) 0%, transparent 40%),
+      radial-gradient(circle at 80% 80%, rgba(192, 57, 43, 0.06) 0%, transparent 40%),
+      repeating-linear-gradient(0deg, rgba(255,255,255,0.015) 0px, rgba(255,255,255,0.015) 1px, transparent 1px, transparent 4px);
+  }
+
+  .spores-container {
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+
+  .spore {
+    position: absolute;
+    background: rgba(230, 160, 90, 0.35);
+    border-radius: 50%;
+    box-shadow: 0 0 6px rgba(230, 126, 34, 0.5);
+    animation: floatSpore linear infinite;
+  }
+
+  @keyframes floatSpore {
+    0% { transform: translateY(105vh) translateX(0px) scale(0.5); opacity: 0; }
+    20% { opacity: 0.7; }
+    80% { opacity: 0.5; }
+    100% { transform: translateY(-10vh) translateX(40px) scale(1.2); opacity: 0; }
+  }
+
+  @keyframes flicker {
+    0%, 19%, 21%, 23%, 25%, 54%, 56%, 100% {
+      opacity: 1;
+      text-shadow: 0 0 12px var(--accent-amber), 0 0 24px var(--accent-rust);
+    }
+    20%, 24%, 55% {
+      opacity: 0.45;
+      text-shadow: none;
+    }
+  }
+
+  @keyframes pulseBadge {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(46, 204, 113, 0.4); }
+    50% { box-shadow: 0 0 0 8px rgba(46, 204, 113, 0); }
+  }
+
+  @keyframes fadeSlideUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  header {
+    position: relative;
+    z-index: 2;
+    background: linear-gradient(180deg, #16191c 0%, #0b0d0e 100%);
+    border-bottom: 2px solid var(--accent-amber);
+    padding: 2.5rem 1.5rem 2rem;
+    text-align: center;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.85);
+  }
+
+  .radiation-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(46, 204, 113, 0.12);
+    border: 1px solid var(--accent-rad);
+    color: var(--accent-rad);
+    padding: 4px 14px;
+    border-radius: 20px;
+    font-size: 0.82rem;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+    animation: pulseBadge 3s infinite;
+  }
+
+  header h1 {
+    font-size: clamp(2rem, 5vw, 3.4rem);
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: #fff;
+    animation: flicker 6s infinite;
+  }
+
+  header p {
+    color: var(--text-muted);
+    max-width: 720px;
+    margin: 0.7rem auto 0;
+    font-size: 1.05rem;
+  }
+
+  .container {
+    position: relative;
+    z-index: 2;
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 2rem 1.2rem 4rem;
+  }
+
+  .catalog-nav {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 12px;
+    margin-bottom: 2rem;
+  }
+
+  .catalog-btn {
+    background: var(--bg-panel);
+    border: 1px solid var(--border-metal);
+    border-left: 4px solid var(--text-muted);
+    color: var(--text-main);
+    padding: 1rem 1.2rem;
+    text-align: left;
+    cursor: pointer;
+    border-radius: 6px;
+    transition: all 0.25s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .catalog-btn:hover {
+    background: var(--bg-card);
+    border-color: var(--accent-amber);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(0,0,0,0.6);
+  }
+
+  .catalog-btn.active {
+    background: linear-gradient(135deg, #231d18 0%, #171a1c 100%);
+    border-color: var(--accent-amber);
+    border-left: 5px solid var(--accent-amber);
+    box-shadow: 0 0 20px var(--glow-amber);
+  }
+
+  .catalog-btn .cat-year {
+    display: block;
+    font-size: 0.78rem;
+    color: var(--accent-amber);
+    font-weight: bold;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .catalog-btn .cat-title {
+    display: block;
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-top: 2px;
+  }
+
+  .wiki-section {
+    display: none;
+    animation: fadeSlideUp 0.4s ease forwards;
+  }
+
+  .wiki-section.active {
+    display: block;
+  }
+
+  .subcatalog-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    background: var(--bg-panel);
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border-metal);
+    margin-bottom: 1.5rem;
+  }
+
+  .sub-btn {
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--text-muted);
+    padding: 8px 16px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.92rem;
+    transition: all 0.2s ease;
+  }
+
+  .sub-btn:hover {
+    color: #fff;
+    background: rgba(255,255,255,0.05);
+  }
+
+  .sub-btn.active {
+    background: var(--accent-amber);
+    color: #0b0d0e;
+    box-shadow: 0 0 12px var(--glow-amber);
+  }
+
+  .sub-panel {
+    display: none;
+    background: var(--bg-panel);
+    border: 1px solid var(--border-metal);
+    border-radius: 10px;
+    padding: 1.8rem;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.65);
+    animation: fadeSlideUp 0.35s ease forwards;
+  }
+
+  .sub-panel.active {
+    display: block;
+  }
+
+  h2 {
+    color: #fff;
+    font-size: 1.75rem;
+    border-bottom: 1px solid var(--border-metal);
+    padding-bottom: 0.6rem;
+    margin-bottom: 1.2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  h3 {
+    color: var(--accent-amber);
+    margin: 1.3rem 0 0.7rem;
+    font-size: 1.2rem;
+  }
+
+  p {
+    margin-bottom: 1rem;
+    color: #d0d6da;
+  }
+
+  .community-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.2rem;
+    margin: 1.5rem 0;
+  }
+
+  .stat-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-metal);
+    border-top: 3px solid var(--accent-amber);
+    border-radius: 8px;
+    padding: 1.3rem;
+    transition: transform 0.25s ease;
+  }
+
+  .stat-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--accent-amber);
+  }
+
+  .stat-card.tragic {
+    border-top-color: var(--accent-rust);
+  }
+
+  .stat-card.best {
+    border-top-color: var(--accent-rad);
+  }
+
+  .badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 4px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    margin-bottom: 0.6rem;
+  }
+
+  .badge-rust { background: rgba(192, 57, 43, 0.2); color: #ff6b5b; border: 1px solid var(--accent-rust); }
+  .badge-green { background: rgba(46, 204, 113, 0.18); color: #58e68d; border: 1px solid var(--accent-rad); }
+  .badge-amber { background: rgba(230, 126, 34, 0.2); color: #f39c12; border: 1px solid var(--accent-amber); }
+
+  .sys-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 1rem;
+    background: var(--bg-card);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  .sys-table th, .sys-table td {
+    padding: 12px 15px;
+    text-align: left;
+    border-bottom: 1px solid var(--border-metal);
+  }
+
+  .sys-table th {
+    background: #22272b;
+    color: var(--accent-amber);
+    font-weight: 700;
+    text-transform: uppercase;
+    font-size: 0.85rem;
+    letter-spacing: 0.5px;
+  }
+
+  .sys-table tr:hover td {
+    background: rgba(255,255,255,0.02);
+  }
+
+  .gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.2rem;
+    margin-top: 1rem;
+  }
+
+  .photo-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-metal);
+    border-radius: 8px;
+    overflow: hidden;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+
+  .photo-card:hover {
+    transform: scale(1.02);
+    box-shadow: 0 8px 24px rgba(230, 126, 34, 0.25);
+    border-color: var(--accent-amber);
+  }
+
+  .photo-card svg {
+    width: 100%;
+    height: 185px;
+    display: block;
+    background: #080a0b;
+  }
+
+  .photo-caption {
+    padding: 0.85rem 1rem;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    border-top: 1px solid var(--border-metal);
+  }
+
+  .photo-caption strong {
+    color: var(--text-main);
+    display: block;
+    margin-bottom: 2px;
+  }
+
+  .trailer-box {
+    background: linear-gradient(135deg, #16191c 0%, #101214 100%);
+    border: 1px solid var(--border-metal);
+    border-radius: 10px;
+    padding: 1.5rem;
+    margin-top: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .trailer-preview {
+    position: relative;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid #343a40;
+    background: #050607;
+    aspect-ratio: 16 / 9;
+    max-height: 400px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .trailer-overlay {
+    text-align: center;
+    padding: 1.5rem;
+    z-index: 2;
+  }
+
+  .yt-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: #c0392b;
+    color: #fff;
+    text-decoration: none;
+    padding: 12px 24px;
+    border-radius: 6px;
+    font-weight: 700;
+    font-size: 1rem;
+    transition: background 0.2s ease, transform 0.2s ease;
+    box-shadow: 0 4px 15px rgba(192, 57, 43, 0.45);
+  }
+
+  .yt-btn:hover {
+    background: #e74c3c;
+    transform: scale(1.04);
+  }
+
+  .accordion-item {
+    border: 1px solid var(--border-metal);
+    border-radius: 6px;
+    margin-bottom: 10px;
+    background: var(--bg-card);
+    overflow: hidden;
+  }
+
+  .accordion-header {
+    width: 100%;
+    background: transparent;
+    border: none;
+    color: var(--text-main);
+    padding: 1rem 1.2rem;
+    text-align: left;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .accordion-header:hover {
+    background: rgba(255,255,255,0.03);
+  }
+
+  .accordion-body {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.35s ease, padding 0.35s ease;
+    padding: 0 1.2rem;
+    color: var(--text-muted);
+    border-top: 1px solid transparent;
+  }
+
+  .accordion-item.open .accordion-body {
+    max-height: 500px;
+    padding: 1rem 1.2rem;
+    border-top-color: var(--border-metal);
+  }
+
+  .accordion-item.open .arrow {
+    transform: rotate(180deg);
+  }
+
+  .arrow {
+    transition: transform 0.3s ease;
+    color: var(--accent-amber);
+  }
+
+  footer {
+    text-align: center;
+    padding: 2.2rem 1rem;
+    border-top: 2px solid var(--border-metal);
+    background: linear-gradient(180deg, #0b0d0e 0%, #141719 100%);
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    position: relative;
+    z-index: 2;
+  }
+
+  .owner-block {
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .owner-title {
+    color: #fff;
+    font-weight: 700;
+    font-size: 1rem;
+    letter-spacing: 0.5px;
+  }
+
+  .owner-title span {
+    color: var(--accent-amber);
+  }
+
+  .steam-profile-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: linear-gradient(135deg, #1b2838 0%, #2a475e 100%);
+    color: #66c0f4;
+    text-decoration: none;
+    padding: 8px 18px;
+    border-radius: 6px;
+    border: 1px solid #66c0f4;
+    font-weight: 600;
+    font-size: 0.92rem;
+    transition: all 0.25s ease;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+  }
+
+  .steam-profile-link:hover {
+    background: #66c0f4;
+    color: #171a21;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(102, 192, 244, 0.35);
+  }
+</style>
+</head>
+<body>
+
+<div class="spores-container" id="spores"></div>
+
+<header>
+  <div class="radiation-tag">☢ Станция ВДНХ • Архив Ордена «Спарта»</div>
+  <h1>МЕТРО ВИКИ</h1>
+  <p>Интерактивная энциклопедия игровой вселенной Дмитрия Глуховского и студии 4A Games: от туннелей 2033 года до Исхода и погружения в VR.</p>
+</header>
+
+<div class="container">
+  <nav class="catalog-nav" aria-label="Каталог игр серии Metro">
+    <button class="catalog-btn active" onclick="openMainCatalog('overview', this)">
+      <span class="cat-year">Аналитика и Лор</span>
+      <span class="cat-title">О серии и мнение Steam</span>
+    </button>
+    <button class="catalog-btn" onclick="openMainCatalog('m2033', this)">
+      <span class="cat-year">2010 / Redux 2014</span>
+      <span class="cat-title">Metro 2033</span>
+    </button>
+    <button class="catalog-btn" onclick="openMainCatalog('m2034', this)">
+      <span class="cat-year">2013 / Redux 2014</span>
+      <span class="cat-title">Metro: Last Light (2034)</span>
+    </button>
+    <button class="catalog-btn" onclick="openMainCatalog('m2035', this)">
+      <span class="cat-year">2019 / Enhanced</span>
+      <span class="cat-title">Metro Exodus (2035)</span>
+    </button>
+    <button class="catalog-btn" onclick="openMainCatalog('mvr', this)">
+      <span class="cat-year">2024 • VR-Эксклюзив</span>
+      <span class="cat-title">Metro Awakening VR</span>
+    </button>
+  </nav>
+
+  <!-- ==================== РАЗДЕЛ 0: О СЕРИИ И МНЕНИЕ СООБЩЕСТВА ==================== -->
+  <section id="overview" class="wiki-section active">
+    <div class="subcatalog-bar">
+      <button class="sub-btn active" onclick="openSubCatalog('overview', 'ov-steam', this)">🏆 Вердикт сообщества Steam</button>
+      <button class="sub-btn" onclick="openSubCatalog('overview', 'ov-lore', this)">🚇 Хронология и мир Метро</button>
+      <button class="sub-btn" onclick="openSubCatalog('overview', 'ov-factions', this)">⚔️ Фракции подземки</button>
+    </div>
+
+    <div id="ov-steam" class="sub-panel active">
+      <h2>Какая часть самая трагичная и интересная по мнению игроков в Steam?</h2>
+      <p>На основе анализа десятков тысяч отзывов в Steam (где у трилогии от 87% до 94% положительных оценок) и обсуждений в хабе сообщества мнения игроков разделились по двум главным критериям: <strong>эмоциональная трагедия</strong> и <strong>геймплейный интерес</strong>.</p>
+
+      <div class="community-grid">
+        <div class="stat-card tragic">
+          <span class="badge badge-rust">Самая трагичная по мнению Steam</span>
+          <h3>Metro Exodus (2035) + DLC «Два полковника»</h3>
+          <p>Игроки в Steam единогласно называют <strong>финал Metro Exodus</strong> (поездку Артёма и Мельника по мёртвому Новосибирску) и дополнение <strong>«Два полковника»</strong> самыми тяжёлыми и душераздирающими моментами всей серии.</p>
+          <p>История полковника Хлебникова, который спускается в радиоактивный бункер за лекарством для сына Кирилла и не успевает вернуться, доводит до слёз даже ветеранов серии.</p>
+        </div>
+
+        <div class="stat-card best">
+          <span class="badge badge-green">Самая интересная и сбалансированная</span>
+          <h3>Metro: Last Light Redux (2034)</h3>
+          <p>В отзывах Steam (94% недавних положительных обзоров) <strong>Last Light</strong> чаще всего называют «золотой серединой» и самой увлекательной частью с точки зрения классического геймплея Метро.</p>
+          <p>Здесь идеально сочетаются густая клаустрофобия туннелей, политические интриги Красной Линии и Рейха, а также личная история искупления вины Артёма перед Чёрными.</p>
+        </div>
+
+        <div class="stat-card">
+          <span class="badge badge-amber">Самая страшная и атмосферная</span>
+          <h3>Metro 2033 Redux</h3>
+          <p>Первая часть удерживает звание самой пугающей и мистической игры серии. Одинокие перегоны, призраки прошлого в трубах, Библиотекари и дефицит патронов-валюты создают неповторимый эффект выживания.</p>
+        </div>
+      </div>
+
+      <h3>Сводный рейтинг симпатий игроков</h3>
+      <div class="accordion-item open">
+        <button class="accordion-header" onclick="toggleAccordion(this)">
+          <span>1. Почему Metro Exodus считают вершиной драматургии?</span>
+          <span class="arrow">▼</span>
+        </button>
+        <div class="accordion-body">
+          <p>В отличие от первых двух частей, в Exodus герои перестают быть просто солдатами — экипаж «Авроры» становится настоящей семьёй. Отношения Артёма с Анной, её смертельная болезнь после падения в бункер на Волге и самопожертвование полковника Мельника делают финал по-настоящему личной трагедией.</p>
+        </div>
+      </div>
+      <div class="accordion-item">
+        <button class="accordion-header" onclick="toggleAccordion(this)">
+          <span>2. За что в Steam критикуют и хвалят Metro Awakening VR?</span>
+          <span class="arrow">▼</span>
+        </button>
+        <div class="accordion-body">
+          <p>Игроки хвалят глубокую психологическую драму Сердара (будущего Хана), который теряет рассудок в поисках жены Яны, а также тактильную перезарядку и протирание противогаза вручную. Критика касается лишь коридорности локаций и высоких требований к VR-железу.</p>
+        </div>
+      </div>
+    </div>
+
+    <div id="ov-lore" class="sub-panel">
+      <h2>Хронология игровой вселенной Metro</h2>
+      <p>Вселенная основана на романах Дмитрия Глуховского, однако игры развивают собственный канон, особенно начиная с 2034 года.</p>
+      <table class="sys-table">
+        <thead>
+          <tr>
+            <th>Год события</th>
+            <th>Игра</th>
+            <th>Главный герой</th>
+            <th>Связь с книгами</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>2028 год</strong></td>
+            <td>Metro Awakening VR</td>
+            <td>Доктор Сердар (Хан)</td>
+            <td>Оригинальный приквел от Дмитрия Глуховского</td>
+          </tr>
+          <tr>
+            <td><strong>2033 год</strong></td>
+            <td>Metro 2033 (Redux)</td>
+            <td>Артём Чёрный</td>
+            <td>Прямая адаптация романа «Метро 2033»</td>
+          </tr>
+          <tr>
+            <td><strong>2034 год</strong></td>
+            <td>Metro: Last Light (Redux)</td>
+            <td>Артём Чёрный</td>
+            <td>Самостоятельный сюжет (не по книге «Метро 2034»)</td>
+          </tr>
+          <tr>
+            <td><strong>2035–2036 гг.</strong></td>
+            <td>Metro Exodus</td>
+            <td>Артём Чёрный</td>
+            <td>Вольное продолжение идей романа «Метро 2035»</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div id="ov-factions" class="sub-panel">
+      <h2>Главные фракции Московского Метрополитена</h2>
+      <div class="community-grid">
+        <div class="stat-card">
+          <h3>Орден «Спарта» (Рейнджеры)</h3>
+          <p>Элитное военное братство под командованием полковника Святослава Мельника. Базируется в Д-6 и защищает весь метрополитен от мутантов и внешних угроз.</p>
+        </div>
+        <div class="stat-card tragic">
+          <h3>Красная Линия</h3>
+          <p>Тоталитарное коммунистическое государство на Сокольнической ветке. Управляется генсеком Москвиным и теневым стратегом Корбутом. Ведёт холодную и горячую войну за контроль над бункером Д-6.</p>
+        </div>
+        <div class="stat-card">
+          <h3>Четвёртый Рейх и Ганза</h3>
+          <p>Ганза (Содружество Кольцевой Линии) контролирует торговлю и армейские патроны, тогда как фанатики Четвёртого Рейха ведут непрерывные позиционные бои на линии фронта.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== РАЗДЕЛ 1: METRO 2033 ==================== -->
+  <section id="m2033" class="wiki-section">
+    <div class="subcatalog-bar">
+      <button class="sub-btn active" onclick="openSubCatalog('m2033', 'm2033-plot', this)">📖 Сюжет и геймплей</button>
+      <button class="sub-btn" onclick="openSubCatalog('m2033', 'm2033-sys', this)">💻 Системные требования</button>
+      <button class="sub-btn" onclick="openSubCatalog('m2033', 'm2033-media', this)">📸 Фото и трейлер</button>
+    </div>
+
+    <div id="m2033-plot" class="sub-panel active">
+      <h2>Metro 2033 (Redux) <span class="badge badge-amber">2010 / 2014</span></h2>
+      <p><strong>Сюжет:</strong> Спустя двадцать лет после ядерной войны 2013 года остатки человечества выживают на станциях московского метро. Родной станции Артёма — ВДНХ — угрожают таинственные существа «Чёрные». Получив наказ от рейнджера Хантера, Артём отправляется в опаснейшее путешествие через весь метрополитен в Полис, чтобы предупредить человечество.</p>
+      <h3>Ключевые особенности</h3>
+      <p>• <strong>Экономика патронов:</strong> Довоенные армейские патроны калибра 5,45×39 мм служат одновременно главной валютой и самым убойным боеприпасом.</p>
+      <p>• <strong>Выживание на поверхности:</strong> Вылазки в мёртвую Москву требуют контроля таймера фильтров противогаза, протирания стекла от крови и конденсата, а также зарядки фонаря динамо-машиной.</p>
+      <p>• <strong>Система кармы:</strong> Скрытые моральные выборы (помощь бедным, прослушивание диалогов, отказ от убийств) открывают альтернативную каноничную концовку в версии Redux.</p>
+    </div>
+
+    <div id="m2033-sys" class="sub-panel">
+      <h2>Системные требования — Metro 2033 Redux (Steam)</h2>
+      <p>Данные приведены для актуальной версии <strong>Metro 2033 Redux</strong> (с поддержкой Next-Gen обновлений).</p>
+      <table class="sys-table">
+        <thead>
+          <tr>
+            <th>Компонент</th>
+            <th>Минимальные требования</th>
+            <th>Рекомендуемые требования</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>ОС</strong></td>
+            <td>Windows Vista / 7 / 8 / 10 / 11 (64-bit)</td>
+            <td>Windows 7 / 8 / 10 / 11 (64-bit)</td>
+          </tr>
+          <tr>
+            <td><strong>Процессор</strong></td>
+            <td>Dual Core CPU (2.2+ GHz) / Intel Core i5-4690</td>
+            <td>Любой Quad Core (3.0+ GHz) или выше</td>
+          </tr>
+          <tr>
+            <td><strong>Оперативная память</strong></td>
+            <td>2–4 ГБ ОЗУ</td>
+            <td>4–8 ГБ ОЗУ</td>
+          </tr>
+          <tr>
+            <td><strong>Видеокарта</strong></td>
+            <td>GeForce 8800 GT (512 МБ) / GTX 750 Ti</td>
+            <td>DirectX 11 карта (GeForce GTX 480 / GTX 1060 и выше)</td>
+          </tr>
+          <tr>
+            <td><strong>DirectX</strong></td>
+            <td>Версия 10 / 11</td>
+            <td>Версия 11 / 12</td>
+          </tr>
+          <tr>
+            <td><strong>Место на диске</strong></td>
+            <td>10–20 ГБ свободного места</td>
+            <td>10–20 ГБ свободного места</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div id="m2033-media" class="sub-panel">
+      <h2>Галерея и официальный трейлер Metro 2033 Redux</h2>
+      <div class="gallery-grid">
+        <div class="photo-card">
+          <svg viewBox="0 0 400 220" xmlns="http://www.w3.org/2000/svg">
+            <rect width="400" height="220" fill="#0d1012"/>
+            <circle cx="200" cy="110" r="95" fill="none" stroke="#2c3237" stroke-width="14"/>
+            <circle cx="200" cy="110" r="72" fill="none" stroke="#1b1f22" stroke-width="8"/>
+            <line x1="120" y1="210" x2="175" y2="125" stroke="#555" stroke-width="4"/>
+            <line x1="280" y1="210" x2="225" y2="125" stroke="#555" stroke-width="4"/>
+            <circle cx="200" cy="105" r="18" fill="#e67e22" opacity="0.25"/>
+            <circle cx="200" cy="105" r="6" fill="#f39c12"/>
+            <text x="20" y="30" fill="#e67e22" font-family="monospace" font-size="13">СТАНЦИЯ ВДНХ • СЕКТОР А</text>
+          </svg>
+          <div class="photo-caption">
+            <strong>Туннели ВДНХ</strong>
+            Стартовая станция Артёма, где свет керосиновых ламп сдерживает тьму перегонов.
+          </div>
+        </div>
+        <div class="photo-card">
+          <svg viewBox="0 0 400 220" xmlns="http://www.w3.org/2000/svg">
+            <rect width="400" height="220" fill="#12171a"/>
+            <polygon points="0,220 90,90 150,140 230,60 310,130 400,70 400,220" fill="#1c2327"/>
+            <circle cx="310" cy="45" r="24" fill="#95a5a6" opacity="0.2"/>
+            <path d="M40,180 Q200,150 360,185" stroke="#e67e22" stroke-width="2" fill="none" opacity="0.6"/>
+            <text x="20" y="30" fill="#95a5a6" font-family="monospace" font-size="13">ПОВЕРХНОСТЬ • МОСКВА 2033</text>
+          </svg>
+          <div class="photo-caption">
+            <strong>Руины Москвы и Библиотека</strong>
+            Заснеженная мёртвая столица, где выжить можно только в герметичном противогазе.
+          </div>
+        </div>
+        <div class="photo-card">
+          <svg viewBox="0 0 400 220" xmlns="http://www.w3.org/2000/svg">
+            <rect width="400" height="220" fill="#090b0c"/>
+            <ellipse cx="200" cy="110" rx="130" ry="70" fill="none" stroke="#2ecc71" stroke-width="2" opacity="0.4"/>
+            <circle cx="170" cy="100" r="5" fill="#2ecc71"/>
+            <circle cx="230" cy="100" r="5" fill="#2ecc71"/>
+            <text x="20" y="30" fill="#2ecc71" font-family="monospace" font-size="13">АНОМАЛИЯ • ЧЁРНЫЕ</text>
+          </svg>
+          <div class="photo-caption">
+            <strong>Встреча с Чёрными</strong>
+            Галлюцинации и телепатический контакт с новой ступенью эволюции.
+          </div>
+        </div>
+      </div>
+
+      <div class="trailer-box">
+        <div class="trailer-preview">
+          <div class="trailer-overlay">
+            <p style="color:#fff; font-size:1.25rem; font-weight:700; margin-bottom:0.5rem;">Metro 2033 Redux — Official Launch Trailer</p>
+            <p style="color:#95a5a6; font-size:0.9rem; margin-bottom:1.2rem;">Официальный релизный трейлер обновлённого издания на YouTube</p>
+            <a class="yt-btn" href="https://www.youtube.com/watch?v=eNI6UQsGTqk" target="_blank" rel="noopener noreferrer">
+              ▶ Смотреть трейлер на YouTube
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== РАЗДЕЛ 2: METRO LAST LIGHT (2034) ==================== -->
+  <section id="m2034" class="wiki-section">
+    <div class="subcatalog-bar">
+      <button class="sub-btn active" onclick="openSubCatalog('m2034', 'm2034-plot', this)">📖 Сюжет и искупление</button>
+      <button class="sub-btn" onclick="openSubCatalog('m2034', 'm2034-sys', this)">💻 Системные требования</button>
+      <button class="sub-btn" onclick="openSubCatalog('m2034', 'm2034-media', this)">📸 Фото и трейлер</button>
+    </div>
+
+    <div id="m2034-plot" class="sub-panel active">
+      <h2>Metro: Last Light Redux (2034) <span class="badge badge-green">2013 / 2014</span></h2>
+      <p><strong>Сюжет:</strong> 2034 год. Артём стал рейнджером Ордена «Спарта» и живёт в бункере Д-6, мучаясь чувством вины за уничтожение улья Чёрных. Хан сообщает, что один детёныш Чёрных выжил. Артём отправляется найти его, но оказывается втянутым в беспощадную гражданскую войну между Красной Линией, Четвёртым Рейхом и Орденом за обладание ресурсами Д-6.</p>
+      <h3>Почему эта часть так любима игроками</h3>
+      <p>• <strong>Маленький Чёрный:</strong> Совместное путешествие с юным мутантом, который читает мысли людей и показывает Артёму истинные мотивы врагов.</p>
+      <p>• <strong>Живые станции:</strong> Театр на Большой, Венеция, рыбацкие деревни и тренировочные полигоны Спарты делают подземку невероятно живой.</p>
+      <p>• <strong>Битва за Д-6:</strong> Масштабная оборона бункера в финале, где судьба Ордена зависит от поступков игрока на протяжении всей кампании.</p>
+    </div>
+
+    <div id="m2034-sys" class="sub-panel">
+      <h2>Системные требования — Metro: Last Light Redux (Steam)</h2>
+      <table class="sys-table">
+        <thead>
+          <tr>
+            <th>Компонент</th>
+            <th>Минимальные требования</th>
+            <th>Рекомендуемые требования</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>ОС</strong></td>
+            <td>Windows Vista / 7 / 8 / 10 / 11 (64-bit)</td>
+            <td>Windows 10 / 11 (64-bit)</td>
+          </tr>
+          <tr>
+            <td><strong>Процессор</strong></td>
+            <td>Dual Core CPU (2.2+ GHz) / Intel Core i5-4690</td>
+            <td>Intel Core i5-8600 / AMD Ryzen 5 3600 или выше</td>
+          </tr>
+          <tr>
+            <td><strong>Оперативная память</strong></td>
+            <td>2–4 ГБ ОЗУ</td>
+            <td>8 ГБ ОЗУ</td>
+          </tr>
+          <tr>
+            <td><strong>Видеокарта</strong></td>
+            <td>GeForce 8800 GT / GTX 750 Ti (2 ГБ)</td>
+            <td>GeForce GTX 480 / GTX 1660 (6 ГБ) или выше</td>
+          </tr>
+          <tr>
+            <td><strong>DirectX</strong></td>
+            <td>Версия 10 / 11</td>
+            <td>Версия 11 / 12</td>
+          </tr>
+          <tr>
+            <td><strong>Место на диске</strong></td>
+            <td>10–20 ГБ свободного места</td>
+            <td>10–20 ГБ свободного места</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div id="m2034-media" class="sub-panel">
+      <h2>Галерея и официальный трейлер Metro: Last Light Redux</h2>
+      <div class="gallery-grid">
+        <div class="photo-card">
+          <svg viewBox="0 0 400 220" xmlns="http://www.w3.org/2000/svg">
+            <rect width="400" height="220" fill="#130e0d"/>
+            <rect x="40" y="40" width="320" height="140" rx="8" fill="#1e1614" stroke="#c0392b" stroke-width="2"/>
+            <circle cx="200" cy="110" r="35" fill="#c0392b" opacity="0.3"/>
+            <text x="55" y="70" fill="#ff6b5b" font-family="monospace" font-size="13">БУНКЕР Д-6 • КОМАНДНЫЙ ЦЕНТР</text>
+          </svg>
+          <div class="photo-caption">
+            <strong>Бункер Д-6</strong>
+            Секретный довоенный комплекс — главная цель Красной Линии и последний оплот Спарты.
+          </div>
+        </div>
+        <div class="photo-card">
+          <svg viewBox="0 0 400 220" xmlns="http://www.w3.org/2000/svg">
+            <rect width="400" height="220" fill="#0d1417"/>
+            <path d="M0,150 Q100,135 200,150 T400,150 L400,220 L0,220 Z" fill="#16262e"/>
+            <circle cx="110" cy="95" r="14" fill="#e67e22" opacity="0.5"/>
+            <circle cx="290" cy="95" r="14" fill="#e67e22" opacity="0.5"/>
+            <text x="20" y="30" fill="#5dade2" font-family="monospace" font-size="13">СТАНЦИЯ ВЕНЕЦИЯ • ЗАТОПЛЕННЫЕ ПУТИ</text>
+          </svg>
+          <div class="photo-caption">
+            <strong>Подземная Венеция</strong>
+            Торговый узел на затопленных туннелях с лодочными переправами и неоновыми вывесками.
+          </div>
+        </div>
+        <div class="photo-card">
+          <svg viewBox="0 0 400 220" xmlns="http://www.w3.org/2000/svg">
+            <rect width="400" height="220" fill="#0e1112"/>
+            <polygon points="200,30 260,180 140,180" fill="#232b2e" stroke="#f39c12" stroke-width="2"/>
+            <text x="20" y="30" fill="#f39c12" font-family="monospace" font-size="13">КРАСНАЯ ПЛОЩАДЬ • ЗАСАДА</text>
+          </svg>
+          <div class="photo-caption">
+            <strong>Руины Красной Площади</strong>
+            Кульминационное предательство Павла и столкновение с призраками прошлого.
+          </div>
+        </div>
+      </div>
+
+      <div class="trailer-box">
+        <div class="trailer-preview">
+          <div class="trailer-overlay">
+            <p style="color:#fff; font-size:1.25rem; font-weight:700; margin-bottom:0.5rem;">Metro: Last Light — Релизный трейлер [HD]</p>
+            <p style="color:#95a5a6; font-size:0.9rem; margin-bottom:1.2rem;">Официальный трейлер продолжения истории Артёма на YouTube</p>
+            <a class="yt-btn" href="https://www.youtube.com/watch?v=TTCwVlg_wxQ" target="_blank" rel="noopener noreferrer">
+              ▶ Смотреть трейлер на YouTube
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== РАЗДЕЛ 3: METRO EXODUS (2035) ==================== -->
+  <section id="m2035" class="wiki-section">
+    <div class="subcatalog-bar">
+      <button class="sub-btn active" onclick="openSubCatalog('m2035', 'm2035-plot', this)">🚂 Сюжет и «Аврора»</button>
+      <button class="sub-btn" onclick="openSubCatalog('m2035', 'm2035-sys', this)">💻 Системные требования</button>
+      <button class="sub-btn" onclick="openSubCatalog('m2035', 'm2035-media', this)">📸 Фото и трейлер</button>
+    </div>
+
+    <div id="m2035-plot" class="sub-panel active">
+      <h2>Metro Exodus (2035) + PC Enhanced Edition <span class="badge badge-rust">2019</span></h2>
+      <p><strong>Сюжет:</strong> 2035 год. Артём отказывается верить, что за пределами Москвы нет жизни, и ежедневно выходит на поверхность с радиопередатчиком. Случайно обнаружив, что Ганза глушит радиосигналы со всего мира, Артём, Анна и бойцы «Спарты» угоняют паровоз «Аврора» и отправляются в годовое путешествие через всю постапокалиптическую Россию в поисках нового дома.</p>
+      <h3>Времена года и открытые локации</h3>
+      <p>• <strong>Зима (Москва):</strong> Побег из столицы и раскрытие тайны «Невидимых наблюдателей».</p>
+      <p>• <strong>Весна (Волга):</strong> Затопленные земли фанатиков-технофобов и встреча с Царь-рыбой.</p>
+      <p>• <strong>Лето (Каспий):</strong> Высохшее море, нефтяные бароны и бункер спутниковой связи.</p>
+      <p>• <strong>Осень (Тайга) и Мёртвый город (Новосибирск):</strong> Самая драматичная глава с высокой радиацией, слепыми гориллами и финалом истории Мельника.</p>
+    </div>
+
+    <div id="m2035-sys" class="sub-panel">
+      <h2>Системные требования — Metro Exodus (Steam)</h2>
+      <p><em>Примечание:</em> Для версии <strong>PC Enhanced Edition</strong> обязательно требуется видеокарта с аппаратной трассировкой лучей (NVIDIA RTX или AMD RX 6000+).</p>
+      <table class="sys-table">
+        <thead>
+          <tr>
+            <th>Компонент</th>
+            <th>Минимальные (1080p / 30 FPS)</th>
+            <th>Рекомендуемые (1080p / 60 FPS)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>ОС</strong></td>
+            <td>Windows 7 / 8 / 10 (64-bit)</td>
+            <td>Windows 10 / 11 (64-bit)</td>
+          </tr>
+          <tr>
+            <td><strong>Процессор</strong></td>
+            <td>Intel Core i5-4440 или аналог</td>
+            <td>Intel Core i7-4770K или аналог</td>
+          </tr>
+          <tr>
+            <td><strong>Оперативная память</strong></td>
+            <td>8 ГБ ОЗУ</td>
+            <td>8–16 ГБ ОЗУ</td>
+          </tr>
+          <tr>
+            <td><strong>Видеокарта</strong></td>
+            <td>GeForce GTX 670 / GTX 1050 / Radeon HD 7870 (2 ГБ)</td>
+            <td>GeForce GTX 1070 / RTX 2060 / AMD RX Vega 56 (8 ГБ)</td>
+          </tr>
+          <tr>
+            <td><strong>DirectX</strong></td>
+            <td>Версия 11 / 12</td>
+            <td>Версия 12</td>
+          </tr>
+          <tr>
+            <td><strong>Место на диске</strong></td>
+            <td>59–60 ГБ свободного места</td>
+            <td>59–60 ГБ свободного места</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div id="m2035-media" class="sub-panel">
+      <h2>Галерея и официальный трейлер Metro Exodus</h2>
+      <div class="gallery-grid">
+        <div class="photo-card">
+          <svg viewBox="0 0 400 220" xmlns="http://www.w3.org/2000/svg">
+            <rect width="400" height="220" fill="#141a1f"/>
+            <rect x="40" y="100" width="320" height="55" rx="6" fill="#2c3e50" stroke="#e67e22" stroke-width="2"/>
+            <circle cx="90" cy="165" r="16" fill="#111" stroke="#95a5a6" stroke-width="3"/>
+            <circle cx="150" cy="165" r="16" fill="#111" stroke="#95a5a6" stroke-width="3"/>
+            <circle cx="250" cy="165" r="16" fill="#111" stroke="#95a5a6" stroke-width="3"/>
+            <circle cx="310" cy="165" r="16" fill="#111" stroke="#95a5a6" stroke-width="3"/>
+            <circle cx="355" cy="120" r="8" fill="#f1c40f"/>
+            <text x="20" y="30" fill="#e67e22" font-family="monospace" font-size="13">ПАРОВОЗ «АВРОРА» • ТРАНССИБ</text>
+          </svg>
+          <div class="photo-caption">
+            <strong>Паровоз «Аврора»</strong>
+            Передвижная база Ордена, связывающая экипаж на протяжении всего года пути.
+          </div>
+        </div>
+        <div class="photo-card">
+          <svg viewBox="0 0 400 220" xmlns="http://www.w3.org/2000/svg">
+            <rect width="400" height="220" fill="#1f1810"/>
+            <path d="M0,160 Q120,120 240,155 T400,145 L400,220 L0,220 Z" fill="#8e5b28"/>
+            <circle cx="320" cy="55" r="28" fill="#f39c12" opacity="0.6"/>
+            <text x="20" y="30" fill="#f39c12" font-family="monospace" font-size="13">КАСПИЙ-1 • ПУСТЫНЯ</text>
+          </svg>
+          <div class="photo-caption">
+            <strong>Высохшее Каспийское море</strong>
+            Песчаные бури, ржавые остовы кораблей и поездки на модифицированной «Буханке».
+          </div>
+        </div>
+        <div class="photo-card">
+          <svg viewBox="0 0 400 220" xmlns="http://www.w3.org/2000/svg">
+            <rect width="400" height="220" fill="#09120e"/>
+            <rect x="60" y="50" width="280" height="120" fill="none" stroke="#2ecc71" stroke-width="2" stroke-dasharray="6,4"/>
+            <text x="20" y="30" fill="#2ecc71" font-family="monospace" font-size="13">НОВОСИБИРСК • РАДИАЦИЯ 300 Р/Ч</text>
+          </svg>
+          <div class="photo-caption">
+            <strong>Мёртвый Новосибирск</strong>
+            Смертельно радиоактивное метро, где трещит счётчик Гейгера и заканчивается история.
+          </div>
+        </div>
+      </div>
+
+      <div class="trailer-box">
+        <div class="trailer-preview">
+          <div class="trailer-overlay">
+            <p style="color:#fff; font-size:1.25rem; font-weight:700; margin-bottom:0.5rem;">Metro Exodus — Official Gameplay Trailer | E3 2018</p>
+            <p style="color:#95a5a6; font-size:0.9rem; margin-bottom:1.2rem;">Официальный геймплейный трейлер Metro Exodus на YouTube</p>
+            <a class="yt-btn" href="https://www.youtube.com/watch?v=wx2Irm3ZFz8" target="_blank" rel="noopener noreferrer">
+              ▶ Смотреть трейлер на YouTube
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== РАЗДЕЛ 4: METRO AWAKENING VR ==================== -->
+  <section id="mvr" class="wiki-section">
+    <div class="subcatalog-bar">
+      <button class="sub-btn active" onclick="openSubCatalog('mvr', 'mvr-plot', this)">🥽 Сюжет и VR-механики</button>
+      <button class="sub-btn" onclick="openSubCatalog('mvr', 'mvr-sys', this)">💻 Системные требования VR</button>
+      <button class="sub-btn" onclick="openSubCatalog('mvr', 'mvr-media', this)">📸 Фото и трейлер</button>
+    </div>
+
+    <div id="mvr-plot" class="sub-panel active">
+      <h2>Metro Awakening VR <span class="badge badge-amber">2024 • Vertigo Games</span></h2>
+      <p><strong>Сюжет:</strong> 2028 год — за пять лет до событий «Метро 2033». Игрок берёт на себя роль доктора Сердара со станции Полянка. Когда у его жены Яны заканчиваются жизненно важные лекарства и её разум начинает угасать, Сердар спускается в запретные, полные призраков и мутантов туннели. Это история трагического перерождения простого врача в мистического проводника <strong>Хана</strong>.</p>
+      <h3>Уникальные VR-особенности</h3>
+      <p>• <strong>Физическое взаимодействие:</strong> Зарядка фонаря динамо-нажатием руками, проверка патронов в магазине на глаз, смена фильтров и вытирание запотевшего забрала противогаза.</p>
+      <p>• <strong>Инвентарь на теле:</strong> Рюкзак снимается из-за плеча, а оружие и метательные ножи крепятся на разгрузочном жилете.</p>
+      <p>• <strong>Сценарий от автора вселенной:</strong> Сюжет написан непосредственно Дмитрием Глуховским.</p>
+    </div>
+
+    <div id="mvr-sys" class="sub-panel">
+      <h2>Системные требования — Metro Awakening VR (SteamVR)</h2>
+      <table class="sys-table">
+        <thead>
+          <tr>
+            <th>Компонент</th>
+            <th>Минимальные требования (PC VR)</th>
+            <th>Поддерживаемые гарнитуры</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>ОС</strong></td>
+            <td>Windows 10 / 11 (64-bit)</td>
+            <td>SteamVR / OpenXR</td>
+          </tr>
+          <tr>
+            <td><strong>Процессор</strong></td>
+            <td>Intel Core i7-9700 (9-е поколение) или аналог AMD</td>
+            <td>Meta Quest 2 / Quest 3 / Quest 3S / Pro</td>
+          </tr>
+          <tr>
+            <td><strong>Оперативная память</strong></td>
+            <td>16 ГБ ОЗУ</td>
+            <td>Oculus Rift / Rift S</td>
+          </tr>
+          <tr>
+            <td><strong>Видеокарта</strong></td>
+            <td>NVIDIA GeForce RTX 2070 (8 ГБ VRAM)</td>
+            <td>HTC Vive / Vive Pro / Vive Pro 2</td>
+          </tr>
+          <tr>
+            <td><strong>DirectX</strong></td>
+            <td>Версия 12</td>
+            <td>Valve Index / PS VR2 (через ПК-адаптер)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div id="mvr-media" class="sub-panel">
+      <h2>Галерея и официальный трейлер Metro Awakening VR</h2>
+      <div class="gallery-grid">
+        <div class="photo-card">
+          <svg viewBox="0 0 400 220" xmlns="http://www.w3.org/2000/svg">
+            <rect width="400" height="220" fill="#0c0e10"/>
+            <rect x="70" y="45" width="260" height="130" rx="28" fill="none" stroke="#e67e22" stroke-width="4"/>
+            <line x1="200" y1="45" x2="200" y2="175" stroke="#2c3237" stroke-width="3"/>
+            <circle cx="140" cy="110" r="22" fill="#e67e22" opacity="0.2"/>
+            <text x="20" y="30" fill="#e67e22" font-family="monospace" font-size="13">ВИД ИЗ ПРОТИВОГАЗА • VR</text>
+          </svg>
+          <div class="photo-caption">
+            <strong>Полное погружение в VR</strong>
+            Каждое движение рук — от взвода затвора «Ублюдка» до замены фильтра — выполняется вручную.
+          </div>
+        </div>
+        <div class="photo-card">
+          <svg viewBox="0 0 400 220" xmlns="http://www.w3.org/2000/svg">
+            <rect width="400" height="220" fill="#100d14"/>
+            <circle cx="200" cy="110" r="65" fill="none" stroke="#9b59b6" stroke-width="2" stroke-dasharray="4,6"/>
+            <text x="20" y="30" fill="#bb8fce" font-family="monospace" font-size="13">СТАНЦИЯ ПОЛЯНКА • 2028</text>
+          </svg>
+          <div class="photo-caption">
+            <strong>Путь доктора Сердара</strong>
+            Погружение в безумие туннелей и рождение легенды о Хане.
+          </div>
+        </div>
+      </div>
+
+      <div class="trailer-box">
+        <div class="trailer-preview">
+          <div class="trailer-overlay">
+            <p style="color:#fff; font-size:1.25rem; font-weight:700; margin-bottom:0.5rem;">Metro Awakening — Official Launch Trailer (VR)</p>
+            <p style="color:#95a5a6; font-size:0.9rem; margin-bottom:1.2rem;">Официальный релизный трейлер VR-игры на YouTube</p>
+            <a class="yt-btn" href="https://www.youtube.com/watch?v=v9j3xpmd4ag" target="_blank" rel="noopener noreferrer">
+              ▶ Смотреть трейлер на YouTube
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<footer>
+  <div>МЕТРО ВИКИ • Интерактивная энциклопедия по играм Metro 2033, Last Light (2034), Exodus (2035) и Metro Awakening VR.</div>
+  <div class="owner-block">
+    <div class="owner-title">Создатель и владелец сайта: <span>Berkut</span></div>
+    <a class="steam-profile-link" href="https://steamcommunity.com/profiles/76561199807574110/" target="_blank" rel="noopener noreferrer">
+      🎮 Профиль Berkut в Steam
+    </a>
+  </div>
+</footer>
+
+<script>
+  const sporesContainer = document.getElementById('spores');
+  for (let i = 0; i < 28; i++) {
+    const spore = document.createElement('div');
+    spore.className = 'spore';
+    const size = Math.random() * 4 + 2;
+    spore.style.width = size + 'px';
+    spore.style.height = size + 'px';
+    spore.style.left = Math.random() * 100 + 'vw';
+    spore.style.animationDuration = (Math.random() * 12 + 8) + 's';
+    spore.style.animationDelay = (Math.random() * 10) + 's';
+    sporesContainer.appendChild(spore);
+  }
+
+  function openMainCatalog(sectionId, btn) {
+    document.querySelectorAll('.wiki-section').forEach(sec => sec.classList.remove('active'));
+    document.querySelectorAll('.catalog-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(sectionId).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  function openSubCatalog(sectionId, subId, btn) {
+    const section = document.getElementById(sectionId);
+    section.querySelectorAll('.sub-panel').forEach(p => p.classList.remove('active'));
+    section.querySelectorAll('.sub-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(subId).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  function toggleAccordion(headerBtn) {
+    const item = headerBtn.parentElement;
+    item.classList.toggle('open');
+  }
+</script>
+</body>
+</html>
